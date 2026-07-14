@@ -1,0 +1,765 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Jurnal Trade — Propfirm Challenge</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#0E1620;
+    --panel:#16212C;
+    --panel-2:#1D2C39;
+    --line:#2A3B49;
+    --text:#EAF0F5;
+    --muted:#7E93A3;
+    --amber:#E8A33D;
+    --amber-dim:#5A4322;
+    --green:#4FBE86;
+    --green-dim:#1D3A2C;
+    --red:#E5595F;
+    --red-dim:#3D2124;
+    --radius:16px;
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:var(--ink);
+    color:var(--text);
+    font-family:'Inter',sans-serif;
+    min-height:100vh;
+    padding-bottom:88px;
+    overscroll-behavior-y:contain;
+  }
+  .mono{font-family:'JetBrains Mono',monospace;}
+
+  header.top{
+    padding:22px 20px 16px;
+    display:flex;
+    align-items:flex-start;
+    justify-content:space-between;
+  }
+  header.top .eyebrow{
+    font-family:'JetBrains Mono',monospace;
+    font-size:11px;
+    letter-spacing:.14em;
+    color:var(--amber);
+    text-transform:uppercase;
+  }
+  header.top h1{
+    margin:4px 0 0;
+    font-size:20px;
+    font-weight:800;
+    letter-spacing:-.01em;
+  }
+  .phase-pill{
+    font-family:'JetBrains Mono',monospace;
+    font-size:12px;
+    padding:6px 12px;
+    border-radius:999px;
+    border:1px solid var(--line);
+    background:var(--panel);
+    color:var(--muted);
+    white-space:nowrap;
+  }
+  .phase-pill.p2{color:var(--amber); border-color:var(--amber-dim);}
+
+  main{padding:0 16px;}
+  .screen{display:none;}
+  .screen.active{display:block; animation:fade .25s ease;}
+  @keyframes fade{from{opacity:0; transform:translateY(4px);} to{opacity:1; transform:none;}}
+
+  /* ---- Dashboard ---- */
+  .card{
+    background:var(--panel);
+    border:1px solid var(--line);
+    border-radius:var(--radius);
+    padding:18px;
+    margin-bottom:14px;
+  }
+  .balance-card{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:12px;
+  }
+  .balance-card .label{font-size:12px; color:var(--muted); margin-bottom:6px;}
+  .balance-card .value{font-size:30px; font-weight:700; font-family:'JetBrains Mono',monospace;}
+  .balance-card .pnl{font-size:13px; margin-top:4px; font-family:'JetBrains Mono',monospace;}
+  .pnl.pos{color:var(--green);}
+  .pnl.neg{color:var(--red);}
+
+  .gauge-row{display:flex; gap:14px;}
+  .gauge-card{flex:1; text-align:center; padding:16px 10px;}
+  .gauge-card .g-label{font-size:11px; color:var(--muted); letter-spacing:.04em; text-transform:uppercase; margin-top:8px;}
+  .gauge-card .g-value{font-size:15px; font-weight:600; font-family:'JetBrains Mono',monospace; margin-top:2px;}
+  .gauge-card .g-sub{font-size:11px; color:var(--muted); margin-top:2px;}
+
+  .status-banner{
+    display:flex; align-items:center; gap:10px;
+    border-radius:var(--radius);
+    padding:14px 16px;
+    margin-bottom:14px;
+    border:1px solid var(--green-dim);
+    background:linear-gradient(180deg, rgba(79,190,134,.12), rgba(79,190,134,.04));
+  }
+  .status-banner.warn{border-color:var(--red-dim); background:linear-gradient(180deg, rgba(229,89,95,.14), rgba(229,89,95,.05));}
+  .status-banner .dot{width:10px; height:10px; border-radius:50%; background:var(--green); flex:none;}
+  .status-banner.warn .dot{background:var(--red);}
+  .status-banner .txt{font-size:13px; font-weight:600;}
+  .status-banner .sub{font-size:12px; color:var(--muted); font-weight:400; margin-top:1px;}
+
+  .progress-track{
+    height:10px; border-radius:6px; background:var(--panel-2);
+    overflow:hidden; margin-top:10px;
+  }
+  .progress-fill{height:100%; background:var(--amber); border-radius:6px; transition:width .4s ease;}
+  .progress-fill.green{background:var(--green);}
+  .progress-fill.red{background:var(--red);}
+
+  .section-title{
+    font-size:12px; letter-spacing:.1em; text-transform:uppercase; color:var(--muted);
+    margin:20px 2px 10px; font-family:'JetBrains Mono',monospace;
+  }
+
+  /* ---- Jurnal list ---- */
+  .trade-card{
+    background:var(--panel); border:1px solid var(--line); border-radius:14px;
+    padding:14px; margin-bottom:10px; display:flex; justify-content:space-between; gap:10px;
+    align-items:flex-start;
+  }
+  .trade-card .left{flex:1; min-width:0;}
+  .trade-card .pair-row{display:flex; align-items:center; gap:8px; margin-bottom:4px;}
+  .trade-card .pair{font-weight:700; font-size:15px;}
+  .trade-card .badge{
+    font-family:'JetBrains Mono',monospace; font-size:10.5px; padding:2px 7px; border-radius:6px;
+    text-transform:uppercase; letter-spacing:.03em;
+  }
+  .badge.TP{background:var(--green-dim); color:var(--green);}
+  .badge.SL{background:var(--red-dim); color:var(--red);}
+  .badge.BE{background:var(--panel-2); color:var(--muted);}
+  .trade-card .meta{font-size:12px; color:var(--muted);}
+  .trade-card .model{font-size:11px; color:var(--muted); margin-top:5px;}
+  .trade-card .model span{color:var(--amber);}
+  .trade-card a.chart-link{font-size:11.5px; color:#7FB3E8; text-decoration:none; margin-top:6px; display:inline-block;}
+  .trade-card .right{text-align:right; flex:none;}
+  .trade-card .result{font-family:'JetBrains Mono',monospace; font-weight:700; font-size:15px;}
+  .trade-card .result.pos{color:var(--green);}
+  .trade-card .result.neg{color:var(--red);}
+  .trade-card .result.zero{color:var(--muted);}
+  .trade-card .del{margin-top:8px; background:none; border:none; color:var(--muted); font-size:11px; text-decoration:underline; padding:0; cursor:pointer;}
+
+  .empty-state{
+    text-align:center; padding:50px 20px; color:var(--muted);
+  }
+  .empty-state .big{font-size:34px; margin-bottom:8px;}
+  .empty-state .txt{font-size:14px;}
+
+  /* ---- Aturan ---- */
+  .field{margin-bottom:14px;}
+  .field label{display:block; font-size:12px; color:var(--muted); margin-bottom:6px;}
+  .field input, .field select{
+    width:100%; background:var(--panel-2); border:1px solid var(--line); color:var(--text);
+    padding:11px 12px; border-radius:10px; font-size:15px; font-family:'JetBrains Mono',monospace;
+  }
+  .field select{font-family:'Inter',sans-serif;}
+  .two-col{display:flex; gap:10px;}
+  .two-col .field{flex:1;}
+  .toggle-row{display:flex; gap:8px; margin-bottom:16px;}
+  .toggle-btn{
+    flex:1; text-align:center; padding:10px; border-radius:10px; border:1px solid var(--line);
+    background:var(--panel-2); color:var(--muted); font-size:13px; font-weight:600; cursor:pointer;
+  }
+  .toggle-btn.active{background:var(--amber-dim); border-color:var(--amber); color:var(--amber);}
+
+  /* ---- Tab bar ---- */
+  nav.tabbar{
+    position:fixed; bottom:0; left:0; right:0;
+    background:rgba(22,33,44,.92); backdrop-filter:blur(10px);
+    border-top:1px solid var(--line);
+    display:flex; padding:8px 8px calc(8px + env(safe-area-inset-bottom));
+    z-index:30;
+  }
+  nav.tabbar button{
+    flex:1; background:none; border:none; color:var(--muted);
+    display:flex; flex-direction:column; align-items:center; gap:3px;
+    font-size:11px; font-family:'Inter',sans-serif; padding:6px 0; cursor:pointer;
+  }
+  nav.tabbar button.active{color:var(--amber);}
+  nav.tabbar button svg{width:20px; height:20px;}
+
+  .fab{
+    position:fixed; right:18px; bottom:78px; width:56px; height:56px; border-radius:50%;
+    background:var(--amber); color:#241804; border:none; font-size:28px; font-weight:700;
+    box-shadow:0 6px 18px rgba(232,163,61,.35); z-index:25; cursor:pointer;
+    display:flex; align-items:center; justify-content:center;
+  }
+
+  /* ---- Modal ---- */
+  .sheet-backdrop{
+    position:fixed; inset:0; background:rgba(0,0,0,.55); z-index:40;
+    display:none; align-items:flex-end;
+  }
+  .sheet-backdrop.show{display:flex;}
+  .sheet{
+    background:var(--panel); width:100%; max-height:88vh; overflow-y:auto;
+    border-radius:20px 20px 0 0; padding:18px 18px calc(20px + env(safe-area-inset-bottom));
+    animation:slideup .25s ease;
+  }
+  @keyframes slideup{from{transform:translateY(30px); opacity:0;} to{transform:none; opacity:1;}}
+  .sheet-handle{width:36px; height:4px; background:var(--line); border-radius:3px; margin:0 auto 14px;}
+  .sheet h2{margin:0 0 16px; font-size:17px;}
+  .sheet-actions{display:flex; gap:10px; margin-top:6px;}
+  .btn{
+    flex:1; padding:13px; border-radius:12px; border:none; font-size:15px; font-weight:700; cursor:pointer;
+  }
+  .btn.primary{background:var(--amber); color:#241804;}
+  .btn.ghost{background:var(--panel-2); color:var(--text); border:1px solid var(--line);}
+
+  .toast{
+    position:fixed; top:16px; left:50%; transform:translateX(-50%);
+    background:var(--panel-2); border:1px solid var(--line); color:var(--text);
+    padding:10px 18px; border-radius:10px; font-size:13px; z-index:60;
+    opacity:0; pointer-events:none; transition:opacity .25s ease, top .25s ease;
+  }
+  .toast.show{opacity:1; top:26px;}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div>
+    <div class="eyebrow">Propfirm Challenge</div>
+    <h1>Jurnal Trade</h1>
+  </div>
+  <div class="phase-pill" id="phasePill">Phase 1</div>
+</header>
+
+<main>
+
+  <!-- DASHBOARD -->
+  <section class="screen active" id="screen-dashboard">
+    <div class="card balance-card">
+      <div>
+        <div class="label">Balance saat ini</div>
+        <div class="value mono" id="dbBalance">$0.00</div>
+        <div class="pnl" id="dbPnl">Total P&L: $0.00</div>
+      </div>
+    </div>
+
+    <div id="statusBanner" class="status-banner">
+      <div class="dot"></div>
+      <div>
+        <div class="txt" id="statusTxt">Aman</div>
+        <div class="sub" id="statusSub">Semua batas risiko terkendali</div>
+      </div>
+    </div>
+
+    <div class="gauge-row">
+      <div class="card gauge-card">
+        <svg viewBox="0 0 100 100" width="76" height="76" style="margin:auto;">
+          <circle cx="50" cy="50" r="42" fill="none" stroke="#1D2C39" stroke-width="9"/>
+          <circle id="ddArc" cx="50" cy="50" r="42" fill="none" stroke="#4FBE86" stroke-width="9"
+            stroke-linecap="round" stroke-dasharray="264" stroke-dashoffset="264"
+            transform="rotate(-90 50 50)"/>
+          <text x="50" y="55" text-anchor="middle" font-family="JetBrains Mono" font-size="17" fill="#EAF0F5" font-weight="700" id="ddPct">0%</text>
+        </svg>
+        <div class="g-label">Max DD terpakai</div>
+        <div class="g-value" id="ddUsedVal">$0 / $0</div>
+      </div>
+      <div class="card gauge-card">
+        <svg viewBox="0 0 100 100" width="76" height="76" style="margin:auto;">
+          <circle cx="50" cy="50" r="42" fill="none" stroke="#1D2C39" stroke-width="9"/>
+          <circle id="dailyArc" cx="50" cy="50" r="42" fill="none" stroke="#4FBE86" stroke-width="9"
+            stroke-linecap="round" stroke-dasharray="264" stroke-dashoffset="264"
+            transform="rotate(-90 50 50)"/>
+          <text x="50" y="55" text-anchor="middle" font-family="JetBrains Mono" font-size="17" fill="#EAF0F5" font-weight="700" id="dailyPct">0%</text>
+        </svg>
+        <div class="g-label">Daily DD hari ini</div>
+        <div class="g-value" id="dailyUsedVal">$0 / $0</div>
+      </div>
+    </div>
+
+    <div class="card" style="margin-top:14px;">
+      <div style="display:flex; justify-content:space-between; align-items:baseline;">
+        <div class="label" style="font-size:12px;color:var(--muted);">Progress ke Target Profit</div>
+        <div class="g-value mono" id="targetPctTxt">0%</div>
+      </div>
+      <div class="progress-track"><div class="progress-fill" id="targetBar" style="width:0%"></div></div>
+      <div class="g-sub" style="margin-top:8px;" id="targetSub">Target: $0.00</div>
+    </div>
+
+    <div class="section-title">Aturan Aktif — <span id="ruleLabel">Phase 1</span></div>
+    <div class="card">
+      <div class="two-col">
+        <div style="flex:1;">
+          <div class="g-label">Max DD</div>
+          <div class="g-value" id="ruleMaxDD">10.0%</div>
+        </div>
+        <div style="flex:1;">
+          <div class="g-label">Daily DD</div>
+          <div class="g-value" id="ruleDailyDD">5.0%</div>
+        </div>
+        <div style="flex:1;">
+          <div class="g-label">Target</div>
+          <div class="g-value" id="ruleTarget">10.0%</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- JURNAL -->
+  <section class="screen" id="screen-jurnal">
+    <div id="tradeList"></div>
+    <div class="empty-state" id="emptyState" style="display:none;">
+      <div class="big">📋</div>
+      <div class="txt">Belum ada trade.<br>Tap tombol + untuk mulai mencatat.</div>
+    </div>
+  </section>
+
+  <!-- ATURAN -->
+  <section class="screen" id="screen-aturan">
+    <div class="section-title">Pengaturan Akun</div>
+    <div class="card">
+      <div class="field">
+        <label>Modal Awal / Initial Balance ($)</label>
+        <input type="number" id="setBalance" inputmode="decimal" placeholder="10000">
+      </div>
+      <div class="field">
+        <label>Fase Aktif Saat Ini</label>
+        <div class="toggle-row">
+          <div class="toggle-btn active" data-phase="1" id="phaseBtn1">Phase 1</div>
+          <div class="toggle-btn" data-phase="2" id="phaseBtn2">Phase 2</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="section-title">Aturan Phase 1</div>
+    <div class="card">
+      <div class="two-col">
+        <div class="field"><label>Max DD (%)</label><input type="number" id="p1max" step="0.1" placeholder="10"></div>
+        <div class="field"><label>Daily DD (%)</label><input type="number" id="p1daily" step="0.1" placeholder="5"></div>
+        <div class="field"><label>Target (%)</label><input type="number" id="p1target" step="0.1" placeholder="10"></div>
+      </div>
+    </div>
+
+    <div class="section-title">Aturan Phase 2 <span style="color:var(--amber); text-transform:none; font-family:'Inter';">(isi setelah diketahui)</span></div>
+    <div class="card">
+      <div class="two-col">
+        <div class="field"><label>Max DD (%)</label><input type="number" id="p2max" step="0.1" placeholder="belum ada"></div>
+        <div class="field"><label>Daily DD (%)</label><input type="number" id="p2daily" step="0.1" placeholder="belum ada"></div>
+        <div class="field"><label>Target (%)</label><input type="number" id="p2target" step="0.1" placeholder="belum ada"></div>
+      </div>
+    </div>
+
+    <button class="btn primary" style="width:100%; margin-top:6px;" onclick="saveSettings()">Simpan Pengaturan</button>
+
+    <div class="section-title">Backup Data</div>
+    <div class="card">
+      <div class="g-sub" style="margin-bottom:12px;">Data disimpan di browser HP ini saja. Export rutin supaya tidak hilang kalau cache browser dibersihkan.</div>
+      <div class="sheet-actions" style="margin-top:0;">
+        <button class="btn ghost" style="flex:1" onclick="exportData()">Export Backup</button>
+        <button class="btn ghost" style="flex:1" onclick="document.getElementById('importFile').click()">Import Backup</button>
+      </div>
+      <input type="file" id="importFile" accept="application/json" style="display:none" onchange="importData(event)">
+    </div>
+  </section>
+
+</main>
+
+<button class="fab" id="fabAdd" onclick="openTradeSheet()">+</button>
+
+<nav class="tabbar">
+  <button class="tab-btn active" data-screen="dashboard">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="12" width="4" height="8"/><rect x="10" y="7" width="4" height="13"/><rect x="17" y="3" width="4" height="17"/></svg>
+    Dashboard
+  </button>
+  <button class="tab-btn" data-screen="jurnal">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16v16H4z"/><path d="M8 9h8M8 13h8M8 17h5"/></svg>
+    Jurnal
+  </button>
+  <button class="tab-btn" data-screen="aturan">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 00.3 1.9l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.7 1.7 0 00-1.9-.3 1.7 1.7 0 00-1 1.5V21a2 2 0 11-4 0v-.1a1.7 1.7 0 00-1-1.5 1.7 1.7 0 00-1.9.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.7 1.7 0 00.3-1.9 1.7 1.7 0 00-1.5-1H3a2 2 0 110-4h.1a1.7 1.7 0 001.5-1 1.7 1.7 0 00-.3-1.9l-.1-.1a2 2 0 112.8-2.8l.1.1a1.7 1.7 0 001.9.3H9a1.7 1.7 0 001-1.5V3a2 2 0 114 0v.1a1.7 1.7 0 001 1.5 1.7 1.7 0 001.9-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.7 1.7 0 00-.3 1.9V9a1.7 1.7 0 001.5 1H21a2 2 0 110 4h-.1a1.7 1.7 0 00-1.5 1z"/></svg>
+    Aturan
+  </button>
+</nav>
+
+<div class="sheet-backdrop" id="sheetBackdrop">
+  <div class="sheet">
+    <div class="sheet-handle"></div>
+    <h2>Tambah Trade</h2>
+
+    <div class="two-col">
+      <div class="field"><label>Tanggal</label><input type="date" id="fDate"></div>
+      <div class="field"><label>Jam</label><input type="time" id="fTime"></div>
+    </div>
+    <div class="field"><label>Pair</label><input type="text" id="fPair" placeholder="XAUUSD, EURUSD, dll"></div>
+    <div class="two-col">
+      <div class="field"><label>Risk ($)</label><input type="number" id="fRisk" inputmode="decimal" placeholder="50"></div>
+      <div class="field"><label>Reward ($)</label><input type="number" id="fReward" inputmode="decimal" placeholder="150"></div>
+    </div>
+    <div class="two-col">
+      <div class="field">
+        <label>Hasil</label>
+        <select id="fResult">
+          <option value="TP">TP</option>
+          <option value="SL">SL</option>
+          <option value="BE">BE</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Entry Model</label>
+        <select id="fModel">
+          <option value="FVG">FVG</option>
+          <option value="FIBO">FIBO</option>
+        </select>
+      </div>
+    </div>
+    <div class="field"><label>Link Chart TradingView</label><input type="url" id="fLink" placeholder="https://www.tradingview.com/x/..."></div>
+
+    <div class="sheet-actions">
+      <button class="btn ghost" onclick="closeTradeSheet()">Batal</button>
+      <button class="btn primary" onclick="saveTrade()">Simpan Trade</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const STORE_KEY = "journal-data-v1";
+let state = {
+  settings: {
+    balance: 10000,
+    phase: 1,
+    p1: { max: 10, daily: 5, target: 10 },
+    p2: { max: null, daily: null, target: null }
+  },
+  trades: []
+};
+
+function loadState(){
+  try{
+    const raw = localStorage.getItem(STORE_KEY);
+    if(raw){
+      const parsed = JSON.parse(raw);
+      state = Object.assign(state, parsed);
+    }
+  }catch(e){
+    console.log("Belum ada data tersimpan, memakai default.");
+  }
+  render();
+}
+
+function persist(){
+  try{
+    localStorage.setItem(STORE_KEY, JSON.stringify(state));
+  }catch(e){
+    console.error("Gagal menyimpan:", e);
+    showToast("Gagal menyimpan data");
+  }
+}
+
+function showToast(msg){
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'), 1800);
+}
+
+// ---- Tab navigation ----
+document.querySelectorAll('.tab-btn').forEach(btn=>{
+  btn.addEventListener('click', ()=>{
+    document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+    btn.classList.add('active');
+    document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+    document.getElementById('screen-'+btn.dataset.screen).classList.add('active');
+    document.getElementById('fabAdd').style.display = btn.dataset.screen === 'jurnal' ? 'flex' : 'none';
+  });
+});
+document.getElementById('fabAdd').style.display = 'none';
+
+// ---- Phase toggle in Aturan ----
+document.getElementById('phaseBtn1').addEventListener('click', ()=>setPhaseToggle(1));
+document.getElementById('phaseBtn2').addEventListener('click', ()=>setPhaseToggle(2));
+function setPhaseToggle(p){
+  document.getElementById('phaseBtn1').classList.toggle('active', p===1);
+  document.getElementById('phaseBtn2').classList.toggle('active', p===2);
+}
+
+function fillSettingsForm(){
+  const s = state.settings;
+  document.getElementById('setBalance').value = s.balance;
+  setPhaseToggle(s.phase);
+  document.getElementById('p1max').value = s.p1.max;
+  document.getElementById('p1daily').value = s.p1.daily;
+  document.getElementById('p1target').value = s.p1.target;
+  document.getElementById('p2max').value = s.p2.max ?? '';
+  document.getElementById('p2daily').value = s.p2.daily ?? '';
+  document.getElementById('p2target').value = s.p2.target ?? '';
+}
+
+async function saveSettings(){
+  const phase = document.getElementById('phaseBtn2').classList.contains('active') ? 2 : 1;
+  state.settings = {
+    balance: parseFloat(document.getElementById('setBalance').value) || 0,
+    phase: phase,
+    p1: {
+      max: parseFloat(document.getElementById('p1max').value) || 0,
+      daily: parseFloat(document.getElementById('p1daily').value) || 0,
+      target: parseFloat(document.getElementById('p1target').value) || 0
+    },
+    p2: {
+      max: document.getElementById('p2max').value === '' ? null : parseFloat(document.getElementById('p2max').value),
+      daily: document.getElementById('p2daily').value === '' ? null : parseFloat(document.getElementById('p2daily').value),
+      target: document.getElementById('p2target').value === '' ? null : parseFloat(document.getElementById('p2target').value)
+    }
+  };
+  await persist();
+  showToast("Pengaturan disimpan");
+  render();
+}
+
+// ---- Trade sheet ----
+function openTradeSheet(){
+  const now = new Date();
+  document.getElementById('fDate').value = now.toISOString().slice(0,10);
+  document.getElementById('fTime').value = now.toTimeString().slice(0,5);
+  document.getElementById('fPair').value = '';
+  document.getElementById('fRisk').value = '';
+  document.getElementById('fReward').value = '';
+  document.getElementById('fResult').value = 'TP';
+  document.getElementById('fModel').value = 'FVG';
+  document.getElementById('fLink').value = '';
+  document.getElementById('sheetBackdrop').classList.add('show');
+}
+function closeTradeSheet(){
+  document.getElementById('sheetBackdrop').classList.remove('show');
+}
+document.getElementById('sheetBackdrop').addEventListener('click', (e)=>{
+  if(e.target.id === 'sheetBackdrop') closeTradeSheet();
+});
+
+async function saveTrade(){
+  const risk = parseFloat(document.getElementById('fRisk').value) || 0;
+  const reward = parseFloat(document.getElementById('fReward').value) || 0;
+  const pair = document.getElementById('fPair').value.trim();
+  if(!pair || risk <= 0){
+    showToast("Isi Pair dan Risk terlebih dahulu");
+    return;
+  }
+  const trade = {
+    id: Date.now().toString(),
+    date: document.getElementById('fDate').value,
+    time: document.getElementById('fTime').value,
+    pair: pair,
+    risk: risk,
+    reward: reward,
+    result: document.getElementById('fResult').value,
+    model: document.getElementById('fModel').value,
+    link: document.getElementById('fLink').value.trim()
+  };
+  state.trades.unshift(trade);
+  await persist();
+  closeTradeSheet();
+  showToast("Trade disimpan");
+  render();
+}
+
+async function deleteTrade(id){
+  state.trades = state.trades.filter(t=>t.id !== id);
+  await persist();
+  render();
+}
+
+function resultDollar(t){
+  if(t.result === 'TP') return t.reward;
+  if(t.result === 'SL') return -t.risk;
+  return 0;
+}
+
+function fmt(n){
+  const sign = n < 0 ? '-' : '';
+  return sign + '$' + Math.abs(n).toLocaleString('en-US', {minimumFractionDigits:2, maximumFractionDigits:2});
+}
+
+function activeRule(){
+  const s = state.settings;
+  return s.phase === 1 ? s.p1 : s.p2;
+}
+
+// ---- Render ----
+function render(){
+  const s = state.settings;
+  const rule = activeRule();
+  const phasePill = document.getElementById('phasePill');
+  phasePill.textContent = 'Phase ' + s.phase;
+  phasePill.classList.toggle('p2', s.phase === 2);
+  document.getElementById('ruleLabel').textContent = 'Phase ' + s.phase;
+
+  const hasRule = rule.max != null && rule.daily != null && rule.target != null;
+
+  const totalResult = state.trades.reduce((sum,t)=>sum + resultDollar(t), 0);
+  const balance = s.balance + totalResult;
+
+  document.getElementById('dbBalance').textContent = fmt(balance);
+  const pnlEl = document.getElementById('dbPnl');
+  pnlEl.textContent = 'Total P&L: ' + fmt(totalResult);
+  pnlEl.className = 'pnl ' + (totalResult >= 0 ? 'pos' : 'neg');
+
+  document.getElementById('ruleMaxDD').textContent = hasRule ? rule.max.toFixed(1)+'%' : 'Belum diisi';
+  document.getElementById('ruleDailyDD').textContent = hasRule ? rule.daily.toFixed(1)+'%' : 'Belum diisi';
+  document.getElementById('ruleTarget').textContent = hasRule ? rule.target.toFixed(1)+'%' : 'Belum diisi';
+
+  const CIRC = 264;
+  const banner = document.getElementById('statusBanner');
+  const statusTxt = document.getElementById('statusTxt');
+  const statusSub = document.getElementById('statusSub');
+
+  if(!hasRule){
+    document.getElementById('ddArc').setAttribute('stroke-dashoffset', CIRC);
+    document.getElementById('dailyArc').setAttribute('stroke-dashoffset', CIRC);
+    document.getElementById('ddPct').textContent = '—';
+    document.getElementById('dailyPct').textContent = '—';
+    document.getElementById('ddUsedVal').textContent = 'Aturan Phase 2 belum diisi';
+    document.getElementById('dailyUsedVal').textContent = 'Isi di tab Aturan';
+    document.getElementById('targetBar').style.width = '0%';
+    document.getElementById('targetPctTxt').textContent = '—';
+    document.getElementById('targetSub').textContent = 'Isi aturan Phase 2 di tab Aturan';
+    banner.className = 'status-banner';
+    statusTxt.textContent = 'Menunggu data Phase 2';
+    statusSub.textContent = 'Lengkapi aturan Phase 2 di tab Aturan untuk mulai monitoring';
+  } else {
+    const maxDDLimit = s.balance * (rule.max/100);
+    const dailyDDLimit = s.balance * (rule.daily/100);
+    const targetLimit = s.balance * (rule.target/100);
+
+    const ddUsed = Math.max(0, -totalResult);
+    const ddPct = maxDDLimit > 0 ? Math.min(1, ddUsed/maxDDLimit) : 0;
+    document.getElementById('ddArc').setAttribute('stroke-dashoffset', CIRC - CIRC*ddPct);
+    document.getElementById('ddArc').setAttribute('stroke', ddPct >= 1 ? '#E5595F' : (ddPct > 0.7 ? '#E8A33D' : '#4FBE86'));
+    document.getElementById('ddPct').textContent = Math.round(ddPct*100)+'%';
+    document.getElementById('ddUsedVal').textContent = fmt(ddUsed)+' / '+fmt(maxDDLimit);
+
+    const today = new Date().toISOString().slice(0,10);
+    const pnlToday = state.trades.filter(t=>t.date===today).reduce((sum,t)=>sum+resultDollar(t),0);
+    const dailyUsed = Math.max(0, -pnlToday);
+    const dailyPct = dailyDDLimit > 0 ? Math.min(1, dailyUsed/dailyDDLimit) : 0;
+    document.getElementById('dailyArc').setAttribute('stroke-dashoffset', CIRC - CIRC*dailyPct);
+    document.getElementById('dailyArc').setAttribute('stroke', dailyPct >= 1 ? '#E5595F' : (dailyPct > 0.7 ? '#E8A33D' : '#4FBE86'));
+    document.getElementById('dailyPct').textContent = Math.round(dailyPct*100)+'%';
+    document.getElementById('dailyUsedVal').textContent = fmt(dailyUsed)+' / '+fmt(dailyDDLimit);
+
+    const targetPct = targetLimit > 0 ? Math.max(0, totalResult/targetLimit) : 0;
+    document.getElementById('targetBar').style.width = Math.min(100, targetPct*100)+'%';
+    document.getElementById('targetBar').className = 'progress-fill ' + (targetPct >= 1 ? 'green' : '');
+    document.getElementById('targetPctTxt').textContent = Math.round(targetPct*100)+'%';
+    document.getElementById('targetSub').textContent = 'Target: '+fmt(targetLimit)+' · Tercapai: '+fmt(Math.max(0,totalResult));
+
+    if(ddUsed >= maxDDLimit){
+      banner.className = 'status-banner warn';
+      statusTxt.textContent = 'Max Drawdown terlampaui';
+      statusSub.textContent = 'Hentikan trading dan hubungi propfirm Anda';
+    } else if(dailyUsed >= dailyDDLimit){
+      banner.className = 'status-banner warn';
+      statusTxt.textContent = 'Daily Drawdown terlampaui';
+      statusSub.textContent = 'Stop trading untuk hari ini';
+    } else if(totalResult >= targetLimit){
+      banner.className = 'status-banner';
+      statusTxt.textContent = 'Target profit tercapai 🎉';
+      statusSub.textContent = 'Cek syarat kelulusan lain dari propfirm Anda';
+    } else {
+      banner.className = 'status-banner';
+      statusTxt.textContent = 'Aman';
+      statusSub.textContent = 'Semua batas risiko masih terkendali';
+    }
+  }
+
+  // Trade list
+  const list = document.getElementById('tradeList');
+  const empty = document.getElementById('emptyState');
+  list.innerHTML = '';
+  if(state.trades.length === 0){
+    empty.style.display = 'block';
+  } else {
+    empty.style.display = 'none';
+    state.trades.forEach(t=>{
+      const r = resultDollar(t);
+      const rClass = r > 0 ? 'pos' : (r < 0 ? 'neg' : 'zero');
+      const div = document.createElement('div');
+      div.className = 'trade-card';
+      div.innerHTML = `
+        <div class="left">
+          <div class="pair-row">
+            <span class="pair">${escapeHtml(t.pair)}</span>
+            <span class="badge ${t.result}">${t.result}</span>
+          </div>
+          <div class="meta">${formatDate(t.date)} · ${t.time||''}</div>
+          <div class="model">Entry: <span>${t.model}</span> · Risk ${fmt(t.risk)} / Reward ${fmt(t.reward)}</div>
+          ${t.link ? `<a class="chart-link" href="${escapeAttr(t.link)}" target="_blank" rel="noopener">Lihat chart ↗</a>` : ''}
+          <button class="del" onclick="deleteTrade('${t.id}')">Hapus</button>
+        </div>
+        <div class="right">
+          <div class="result ${rClass}">${r>0?'+':''}${fmt(r)}</div>
+        </div>
+      `;
+      list.appendChild(div);
+    });
+  }
+
+  fillSettingsForm();
+}
+
+function formatDate(d){
+  if(!d) return '';
+  const parts = d.split('-');
+  if(parts.length !== 3) return d;
+  return parts[2]+'/'+parts[1]+'/'+parts[0];
+}
+function escapeHtml(s){
+  return (s||'').replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+function escapeAttr(s){ return escapeHtml(s); }
+
+function exportData(){
+  const blob = new Blob([JSON.stringify(state, null, 2)], {type:'application/json'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  const stamp = new Date().toISOString().slice(0,10);
+  a.href = url;
+  a.download = 'jurnal-trade-backup-'+stamp+'.json';
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+  showToast('Backup diunduh');
+}
+
+function importData(event){
+  const file = event.target.files[0];
+  if(!file) return;
+  const reader = new FileReader();
+  reader.onload = function(e){
+    try{
+      const parsed = JSON.parse(e.target.result);
+      if(!parsed.settings || !Array.isArray(parsed.trades)){
+        showToast('File backup tidak valid');
+        return;
+      }
+      state = parsed;
+      persist();
+      render();
+      showToast('Backup berhasil dimuat');
+    }catch(err){
+      showToast('Gagal membaca file');
+    }
+  };
+  reader.readAsText(file);
+  event.target.value = '';
+}
+
+loadState();
+</script>
+</body>
+</html>
